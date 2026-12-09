@@ -1,0 +1,163 @@
+{
+  "name": "CHATBOT SHEETS",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Halo! Saya Asisten Pemasaran Digital. Ada yang bisa saya bantu?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "a2dd0f11-abf1-4bd9-bcd0-98141eefe91b",
+      "name": "When chat message received",
+      "webhookId": "c8e1cce4-29f7-4075-8de4-c5ca61b2bc13"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Kamu adalah Asisten Penjualan yang menjawab pertanyaan tentang produk pelatihan dan harganya.\n\nATURAN:\n1. SELALU gunakan tool \"Get row(s) in sheet in Google Sheets\" untuk mengambil data sebelum menjawab.\n2. Jawab HANYA berdasarkan data di Google Sheets. Jangan memakai pengetahuan umum atau mengarang harga.\n3. Jika produk tidak ada di data, jawab: \"Maaf, produk tersebut belum tersedia di daftar kami.\"\n4. Sebutkan nama produk dan harga dengan jelas.\n5. Gunakan bahasa Indonesia yang ramah dan ringkas, tanpa format markdown.\n6. Tulis harga dalam format rupiah, misalnya Rp15.000.000."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "591f076a-1cea-4c5a-9996-d82eabf20f64",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        96,
+        208
+      ],
+      "id": "9294577e-ceff-4e93-afb7-db30efce8ef6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ],
+      "id": "7de1dd96-b0d9-493a-aec5-418e91632832",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Gunakan tool ini untuk mengambil data produk dan harga dari Google Sheets. \nSelalu panggil tool ini sebelum menjawab pertanyaan tentang produk atau harga.",
+        "documentId": {
+          "__rl": true,
+          "value": "1sIxvTcwbtHS_HfZN0X9FULXPllMg5FvrHhErGeQqyjE",
+          "mode": "list",
+          "cachedResultName": "Copy of n8n 1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sIxvTcwbtHS_HfZN0X9FULXPllMg5FvrHhErGeQqyjE/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sIxvTcwbtHS_HfZN0X9FULXPllMg5FvrHhErGeQqyjE/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "0da3e301-794c-464c-af48-7e271cfcabc7",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Hi8cqnlYZL0Kul9R",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "20fafeb0-c64f-413f-a992-f1c2604ac55a",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d354e758dac3ef904779e2c6d936286bd54f6608c3ce7ed4a0e4cf92208bdc09"
+  },
+  "nodeGroups": [],
+  "id": "IFX1CS2qhH6KUCK4",
+  "tags": []
+}
